@@ -91,9 +91,10 @@ def run(data,out):
             p0=np.full((len(tr),5),np.nan);ad0=np.zeros((len(tr),3))
             for a,b in GroupKFold(3).split(D.ml[tr],groups=groups[tr]):p0[b],ad0[b]=D.fit_predict(tr[a],tr[b],groups)
             pp=p0[:,EX];w=fit_weights(pp,y[tr],r[tr]);s0=stratum(ad0);ws={s:fit_weights(pp[s0==s],y[tr][s0==s],r[tr][s0==s],w,2.) for s in range(3)};wold=fit_weights(p0[:,:2],y[tr],r[tr])
+            wall=fit_weights(p0,y[tr],r[tr],penalty=.5);wsall={s:fit_weights(p0[s0==s],y[tr][s0==s],r[tr][s0==s],wall,2.) for s in range(3)}
             p,ad=D.fit_predict(tr,te,groups);ss=stratum(ad)
             def combine(p,s):
-                pt=p[:,EX];m={n:p[:,i] for i,n in enumerate(NAMES)};m.update(Mean=weighted(pt,np.ones(3)),Fixed=weighted(pt,w),Hybrid=np.array([weighted(pt[k:k+1],ws[v])[0] for k,v in enumerate(s)]),ConventionalBlend=weighted(p[:,:2],wold));return m
+                pt=p[:,EX];m={n:p[:,i] for i,n in enumerate(NAMES)};m.update(Mean=weighted(pt,np.ones(3)),Fixed=weighted(pt,w),Hybrid=np.array([weighted(pt[k:k+1],ws[v])[0] for k,v in enumerate(s)]),ConventionalBlend=weighted(p[:,:2],wold),MeanAll=weighted(p,np.ones(5)),FixedAll=weighted(p,wall),HybridAll=np.array([weighted(p[k:k+1],wsall[v])[0] for k,v in enumerate(s)]));return m
             models=combine(p,ss)
             for name,z in combine(p0,s0).items():
                 e=np.abs(z[~r[tr]]-y[tr][~r[tr]]);e=e[np.isfinite(e)];width=float(np.quantile(e,.95,method='higher')) if len(e) else np.nan;inner.append(dict(split=split,fold=fold,model=name,n=len(e),inner_residual_q95=width))
@@ -101,6 +102,8 @@ def run(data,out):
                     v=models[name][j];rows.append(dict(split=split,fold=fold,row_id=D.d.row_id[i],cas=D.d.cas[i],model=name,right=r[i],observed_log=y[i],pred_log=v,lower_log=v-width,upper_log=v+width,adaptive_supported=bool(ad[j,2]),top_similarity=ad[j,0],effective_n=ad[j,1],stratum=ss[j],moa=D.moa[i]))
             for s in [-1,0,1,2]:
                 z=w if s==-1 else ws[s];weights.append(dict(split=split,fold=fold,stratum=s,n_exact=int((~r[tr]).sum() if s==-1 else ((s0==s)&~r[tr]).sum()),qCensor=z[0],AFT=z[1],Adaptive=z[2]))
+            for s in [-1,0,1,2]:
+                z=wall if s==-1 else wsall[s];weights.append(dict(split=split,fold=fold,stratum=s,n_exact=int((~r[tr]).sum() if s==-1 else ((s0==s)&~r[tr]).sum()),qRASAR=z[0],XGB=z[1],qCensor=z[2],AFT=z[3],Adaptive=z[4],ensemble='all5'))
             print(split,fold,'done',flush=True)
     out=Path(out);out.mkdir(parents=True,exist_ok=True);pred=pd.DataFrame(rows);pred.to_csv(out/'predictions.csv',index=False);pd.DataFrame(weights).to_csv(out/'weights.csv',index=False);pd.DataFrame(inner).to_csv(out/'inner_residuals.csv',index=False)
     metrics=[]
