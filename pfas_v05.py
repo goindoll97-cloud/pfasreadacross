@@ -63,6 +63,5 @@ def run(folder,sigma=.5):
     pd.DataFrame(rows).to_csv(folder/'stress_metrics.csv',index=False)
     print(pd.DataFrame(rows).query("scope=='supported' and model in ['v04_standard','v05_e10','structure_only']").round(3).to_string(index=False))
 
-
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--folder',required=True);p.add_argument('--sigma',type=float,default=.5);a=p.parse_args();run(a.folder,a.sigma)
