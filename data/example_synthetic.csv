@@ -1,0 +1,10 @@
+row_id,smiles,ec50,unit,species,duration_h,endpoint,source_type,study_id
+S01,O=C(O)C(F)(F)C(F)(F)F,100,mg/L,Daphnia magna,48,EC50,synthetic,sim1
+S02,O=C(O)C(F)(F)C(F)(F)F,>80,mg/L,Daphnia magna,48,EC50,synthetic,sim2
+S03,O=C(O)C(F)(F)C(F)(F)C(F)(F)F,30,mg/L,Daphnia magna,48,EC50,synthetic,sim3
+S04,O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,10~50,mg/L,Daphnia magna,48,EC50,synthetic,sim4
+S05,O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,2,mg/L,Daphnia magna,48,EC50,synthetic,sim5
+S06,O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,<0.1,mg/L,Daphnia magna,48,EC50,synthetic,sim6
+S07,OS(=O)(=O)C(F)(F)C(F)(F)C(F)(F)F,20,mg/L,Daphnia magna,48,EC50,synthetic,sim7
+S08,OS(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,1,mg/L,Daphnia magna,48,EC50,synthetic,sim8
+S09,OS(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,0.05,mg/L,Daphnia magna,48,EC50,synthetic,sim9

@@ -1,0 +1,4 @@
+target_id,smiles
+synthetic_known,O=C(O)C(F)(F)C(F)(F)F
+synthetic_new,O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+synthetic_outlier,c1ccccc1
