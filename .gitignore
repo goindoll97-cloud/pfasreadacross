@@ -5,3 +5,12 @@ outputs/
 data/*
 !data/example_synthetic.csv
 !data/example_targets.csv
+
+# Local TK-HARA private datasets and reports
+s1_model_input.csv
+.venv/
+*private*.zip
+demo_s12.*
+example_batch_results.json
+TK-HARA-report.json
+results_v*/
