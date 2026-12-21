@@ -1,0 +1,9 @@
+/data/
+/archive/
+/results/
+/reproduced/
+/src/
+__pycache__/
+*.py[cod]
+*.zip
+*.csv

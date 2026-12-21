@@ -1,0 +1,7 @@
+from _common import *
+import hashlib
+from rdkit import Chem
+a,o=setup('01_data');d=pd.read_csv(DATA,dtype=str,keep_default_na=False);s=pd.read_csv(ROOT/'data/private/S1_original_sheet.csv',dtype=str,keep_default_na=False)
+s['row_id']='S1_'+s['No.'].astype(float).astype(int).astype(str);assert len(s)==len(d)==204 and not d.row_id.duplicated().any()
+x=d.merge(s[['row_id','Reported 48-h EC50 (mg/L)','Experimental logEC50','Limit value']],on='row_id',validate='one_to_one');x['right']=x.ec50.str.startswith('>');x['log10_boundary_or_point']=np.log10(x.ec50.str.lstrip('>= ').astype(float));x['original_log']=x['Experimental logEC50'].astype(float);x['log_difference']=x.log10_boundary_or_point-x.original_log;x['canonical_identity']=x.smiles.map(lambda z:Chem.MolToSmiles(Chem.MolFromSmiles(z),isomericSmiles=False));x['reported_high']=(~x.right)&(x.log10_boundary_or_point<=-1);x['unknown_high_status']=x.right&(x.log10_boundary_or_point<-1)
+assert (len(x),int(x.right.sum()),int(x.reported_high.sum()))==(204,84,17);assert (x.original_ec50==x['Reported 48-h EC50 (mg/L)'].str.strip()).all();write(x,o/'compound_audit.csv');write(x[x.log_difference.abs()>.1],o/'log_discrepancies.csv');write(x.groupby(['data_source','right']).size().rename('n').reset_index(),o/'source_counts.csv');write(pd.DataFrame([dict(total=len(x),point=int((~x.right).sum()),right=int(x.right.sum()),high=int(x.reported_high.sum()),unknown_high=int(x.unknown_high_status.sum()),sha256=hashlib.sha256(DATA.read_bytes()).hexdigest())]),o/'data_summary.csv')
